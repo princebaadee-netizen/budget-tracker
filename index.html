@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pocket Ledger</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <div class="brand">
+      <h1>Pocket Ledger</h1>
+      <p>Log income and spending, track bills and savings goals, see where the money went.</p>
+    </div>
+    <div class="month" role="group" aria-label="Choose month">
+      <button class="iconbtn" id="prev" type="button" aria-label="Previous month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <span class="label" id="monthLabel" aria-live="polite"></span>
+      <button class="iconbtn" id="next" type="button" aria-label="Next month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+      <button class="btn ghost small" id="today" type="button" hidden>This month</button>
+    </div>
+  </header>
+
+  <div class="banner" id="banner" hidden>
+    <p><strong>Example figures.</strong> They show how the tracker works. Your first entry, bill or goal replaces them.</p>
+    <button class="btn ghost small" id="clearSample" type="button">Clear examples now</button>
+  </div>
+  <p class="note" id="storageNote" hidden>This browser is not keeping saved data, so entries will be lost when you close the tab. Use Copy backup below to keep a copy.</p>
+
+  <section class="panel summary" id="summary" aria-label="Month summary"></section>
+
+  <div class="grid">
+    <div class="col">
+      <section class="panel" id="entry" aria-labelledby="entryTitle">
+        <div class="phead"><h2 id="entryTitle">Add an entry</h2></div>
+        <form id="form" class="form" novalidate>
+          <div class="wide seg" role="group" aria-label="Entry type">
+            <button type="button" data-type="expense" aria-pressed="true">Spending</button>
+            <button type="button" data-type="income" aria-pressed="false">Income</button>
+          </div>
+          <div class="field"><label for="amount" id="amountLabel">Amount</label>
+            <input class="input num" id="amount" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+          <div class="field"><label for="date">Date</label>
+            <input class="input" id="date" type="date"></div>
+          <div class="field"><label for="cat">Category</label>
+            <select class="input" id="cat"></select></div>
+          <div class="field"><label for="note">Note</label>
+            <input class="input" id="note" maxlength="80" autocomplete="off" placeholder="Optional"></div>
+          <div class="wide msg" id="formMsg" role="alert"></div>
+          <div class="wide actions">
+            <button class="btn" id="submitBtn" type="submit">Add spending</button>
+            <button class="btn ghost" id="cancelEdit" type="button" hidden>Cancel</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel" id="billsPanel" aria-labelledby="billsTitle">
+        <div class="phead"><h2 id="billsTitle">Recurring bills</h2><span class="hint" id="billsHint"></span></div>
+        <div id="billsList"></div>
+        <details class="inline" id="billDetails">
+          <summary>Add a bill</summary>
+          <form id="billForm" class="form" novalidate>
+            <div class="field"><label for="bName">Bill name</label>
+              <input class="input" id="bName" maxlength="40" autocomplete="off" placeholder="e.g. Rent"></div>
+            <div class="field"><label for="bAmount" id="bAmountLabel">Amount</label>
+              <input class="input num" id="bAmount" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+            <div class="field"><label for="bCat">Category</label>
+              <select class="input" id="bCat"></select></div>
+            <div class="field"><label for="bDay">Due day of month</label>
+              <select class="input" id="bDay"></select></div>
+            <p class="wide muted small" id="bFrom"></p>
+            <div class="wide msg" id="bMsg" role="alert"></div>
+            <div class="wide actions">
+              <button class="btn" id="bSubmit" type="submit">Add bill</button>
+              <button class="btn ghost" id="bCancel" type="button" hidden>Cancel</button>
+            </div>
+          </form>
+        </details>
+      </section>
+
+      <section class="panel" id="goalsPanel" aria-labelledby="goalsTitle">
+        <div class="phead"><h2 id="goalsTitle">Savings goals</h2><span class="hint">Money you set aside, not spend</span></div>
+        <div id="goalsList"></div>
+        <details class="inline" id="goalDetails">
+          <summary>New goal</summary>
+          <form id="goalForm" class="form" novalidate>
+            <div class="field wide"><label for="gName">Goal name</label>
+              <input class="input" id="gName" maxlength="40" autocomplete="off" placeholder="e.g. Emergency fund"></div>
+            <div class="field"><label for="gTarget" id="gTargetLabel">Target</label>
+              <input class="input num" id="gTarget" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+            <div class="field"><label for="gDue">Deadline (optional)</label>
+              <input class="input" id="gDue" type="month" placeholder="YYYY-MM"></div>
+            <div class="wide msg" id="gMsg" role="alert"></div>
+            <div class="wide actions">
+              <button class="btn" id="gSubmit" type="submit">Add goal</button>
+              <button class="btn ghost" id="gCancel" type="button" hidden>Cancel</button>
+            </div>
+          </form>
+        </details>
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="panel" id="trend" aria-labelledby="trendTitle"></section>
+
+      <section class="panel" id="budgets" aria-labelledby="budgetTitle"></section>
+
+      <section class="panel" id="ledger" aria-labelledby="ledgerTitle">
+        <div class="phead"><h2 id="ledgerTitle">Entries</h2><span class="count" id="ledgerCount"></span></div>
+        <div class="filters">
+          <div class="seg" role="group" aria-label="Show">
+            <button type="button" data-f="all" aria-pressed="true">All</button>
+            <button type="button" data-f="expense" aria-pressed="false">Spending</button>
+            <button type="button" data-f="income" aria-pressed="false">Income</button>
+            <button type="button" data-f="saving" aria-pressed="false">Saved</button>
+          </div>
+          <select class="input" id="catFilter" aria-label="Filter by category"></select>
+          <input class="input" id="search" type="search" placeholder="Search notes" aria-label="Search notes" autocomplete="off">
+        </div>
+        <ul class="tx-list" id="txList"></ul>
+      </section>
+    </div>
+  </div>
+
+  <details class="panel tools">
+    <summary>Currency, backup and reset</summary>
+    <div class="body">
+      <div class="field" style="max-width:280px"><label for="currency">Currency</label>
+        <select class="input" id="currency"></select></div>
+      <div class="field"><label for="backupBox">Backup</label>
+        <p class="muted small">Everything is stored in this browser only. Copy a backup to move it to another device, then paste it here and restore.</p>
+        <textarea class="input" id="backupBox" rows="4" spellcheck="false" placeholder="Backup text appears here. Paste a backup here to restore it."></textarea>
+        <div class="row">
+          <button class="btn ghost small" id="copyBackup" type="button">Copy backup</button>
+          <button class="btn ghost small" id="restoreBackup" type="button">Restore from text</button>
+          <button class="btn ghost small" id="resetAll" type="button">Reset everything</button>
+        </div>
+        <p class="muted small" id="toolsMsg" style="min-height:1.2em" role="status"></p>
+      </div>
+    </div>
+  </details>
+</div>
+
+<div class="toastwrap"><div class="toast" id="toast" role="status" hidden></div></div>
+
+<script src="app.js"></script>
+</body>
+</html>
